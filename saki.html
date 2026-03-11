@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hubi Lacag Demo + Call Police</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #330000;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+h1 { margin-bottom: 20px; }
+
+video {
+    background-color: #000;
+    border-radius: 8px;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+#takePhotoBtn { background-color: #00aa00; } /* GREEN */
+#checkBtn { background-color: #aa0000; }     /* RED */
+#showPoliceBtn { background-color: #aa0000; } /* RED */
+#callTelesomBtn { background-color: #aa0000; } /* RED */
+
+#light {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: gray;
+    margin: 20px auto;
+    transition: background 0.5s ease, transform 0.3s ease;
+}
+
+#status {
+    font-size: 18px;
+    margin-top: 10px;
+    min-height: 24px;
+}
+
+#photo img {
+    margin-top: 20px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+#policeSection {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.callBtn {
+    background-color: #aa0000; /* dark red */
+    margin: 8px;
+}
+
+.callBtn:hover { background-color: #ff0000; transform: scale(1.05); }
+
+a {
+    color: white;
+    text-decoration: none;
+}
+</style>
+</head>
+<body>
+
+<h1>Hubi Lacag Demo</h1>
+
+<video id="video" autoplay playsinline width="320" height="240"></video><br>
+
+<button id="takePhotoBtn" onclick="takePhoto()">Take Photo</button>
+<button id="checkBtn" onclick="checkLacag()">Hubi Lacag</button>
+<button id="showPoliceBtn" onclick="showPolice()">Wac Police</button>
+<button id="callTelesomBtn" onclick="callTelesom()">Wac Telesom Shirkad</button>
+
+<div id="light"></div>
+<div id="status"></div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+<div id="photo"></div>
+
+<!-- Police numbers section -->
+<div id="policeSection">
+    <h3>TeleSom Police Numbers</h3>
+    <a href="tel:520172"><button class="callBtn">520172</button></a>
+    <a href="tel:520257"><button class="callBtn">520257</button></a>
+
+    <h3>Somtel Police Numbers</h3>
+    <a href="tel:7923170"><button class="callBtn">7923170</button></a>
+    <a href="tel:7923169"><button class="callBtn">7923169</button></a>
+
+    <button onclick="hidePolice()" style="background-color:#aa0000;">Back</button>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const photoDiv = document.getElementById("photo");
+const light = document.getElementById("light");
+const status = document.getElementById("status");
+const policeSection = document.getElementById("policeSection");
+
+// Camera access
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+.then(stream => { video.srcObject = stream; })
+.catch(err => { alert("Camera access denied: " + err); });
+
+// Take photo with animation
+function takePhoto() {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageUrl = canvas.toDataURL("image/png");
+    photoDiv.innerHTML = `<img src="${imageUrl}" width="320" height="240" style="transform: scale(0); animation: pop 0.4s forwards;">`;
+}
+
+// Hubi Lacag demo
+function checkLacag(){
+    light.style.background = "gray";
+    status.innerText = "Fadlan sug...";
+    light.style.transform = "scale(1.2)";
+    setTimeout(() => { light.style.transform = "scale(1)"; }, 300);
+
+    setTimeout(() => {
+        const isRun = Math.random() >= 0.5;
+        if(isRun){
+            light.style.background = "lime";
+            status.innerText = "Lacagtu waa RUN";
+            speak("Lacagtan waxay u egtahay run");
+        } else {
+            light.style.background = "red";
+            status.innerText = "Lacagtu waa SCAM";
+            speak("Fariintani waxay u egtahay been");
+        }
+    }, 1500);
+}
+
+// Police section
+function showPolice(){ policeSection.style.display = "flex"; }
+function hidePolice(){ policeSection.style.display = "none"; }
+
+// Call Telesom Shirkad
+function callTelesom(){ window.location.href = "tel:12345678"; }
+
+// Voice feedback
+function speak(text){
+    let msg = new SpeechSynthesisUtterance(text);
+    msg.lang = "so-SO";
+    speechSynthesis.speak(msg);
+}
+</script>
+
+<style>
+@keyframes pop {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); }
+}
+</style>
+
+</body>
+</html>
